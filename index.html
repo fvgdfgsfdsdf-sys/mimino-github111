@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ресторан «Мимино» — Грузинская кухня в Братске</title>
+    <style>
+        :root {
+            --primary: #8B2E2E;
+            --primary-dark: #5E1F1F;
+            --secondary: #D4A373;
+            --accent: #E9C46A;
+            --bg: #FFF9F2;
+            --text: #2E1A1A;
+            --text-light: #6B4F4F;
+            --white: #FFFFFF;
+            --shadow: 0 10px 30px rgba(46, 26, 26, 0.08);
+            --shadow-hover: 0 20px 40px rgba(46, 26, 26, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* --- Базовые анимации --- */
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeInUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeInLeft { from { transform: translateX(-50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeInRight { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes floatLeft { 0% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-15px) rotate(0deg); } 100% { transform: translateY(0px) rotate(-2deg); } }
+        @keyframes floatRight { 0% { transform: translateY(0px) rotate(2deg); } 50% { transform: translateY(-20px) rotate(0deg); } 100% { transform: translateY(0px) rotate(2deg); } }
+        @keyframes pulse { 0% { transform: scale(1) translate(0, 0); opacity: 0.4; } 100% { transform: scale(1.2) translate(30px, 30px); opacity: 0.6; } }
+        @keyframes glowTitle { 0% { text-shadow: 0 0 5px rgba(233, 196, 106, 0); } 50% { text-shadow: 0 0 25px rgba(233, 196, 106, 0.6); } 100% { text-shadow: 0 0 5px rgba(233, 196, 106, 0); } }
+        
+        @keyframes ringPhone { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(15deg); } 20% { transform: rotate(-10deg); } 30% { transform: rotate(5deg); } 40% { transform: rotate(-5deg); } 50% { transform: rotate(0); } }
+        @keyframes bouncePin { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes glowMapBorder { 0% { box-shadow: 0 0 15px rgba(233, 196, 106, 0.3); } 50% { box-shadow: 0 0 30px rgba(233, 196, 106, 0.7); } 100% { box-shadow: 0 0 15px rgba(233, 196, 106, 0.3); } }
+
+        /* --- Навигация --- */
+        header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(255, 249, 242, 0.85);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.06);
+            z-index: 1000; padding: 18px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            animation: slideDown 0.8s ease forwards;
+        }
+        .logo { font-size: 1.8rem; font-weight: 700; color: var(--primary); letter-spacing: 1px; text-decoration: none; font-family: 'Georgia', serif; }
+        .logo span { color: var(--accent); font-size: 2.2rem; }
+        nav ul { display: flex; list-style: none; gap: 30px; align-items: center; }
+        nav a { text-decoration: none; color: var(--text); font-weight: 500; font-family: 'Segoe UI', sans-serif; transition: color 0.3s; font-size: 0.95rem; }
+        nav a:hover { color: var(--primary); }
+        .burger { display: none; cursor: pointer; font-size: 1.8rem; color: var(--primary); }
+
+        /* --- Главный экран (Hero) --- */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 120px 20px 60px; position: relative; overflow: hidden;
+            background: linear-gradient(135deg, rgba(20, 10, 10, 0.85), rgba(46, 26, 26, 0.7)),
+                        url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat fixed;
+            color: var(--white);
+        }
+        .hero-bg-orb { position: absolute; border-radius: 50%; filter: blur(80px); z-index: 1; opacity: 0.5; }
+        .orb-1 { width: 400px; height: 400px; background: rgba(233, 196, 106, 0.3); top: -100px; left: -100px; animation: pulse 8s infinite alternate; }
+        .orb-2 { width: 300px; height: 300px; background: rgba(139, 46, 46, 0.4); bottom: -50px; right: -50px; animation: pulse 10s infinite alternate-reverse; }
+        .hero-container { display: flex; align-items: center; justify-content: space-between; max-width: 1400px; width: 100%; gap: 30px; z-index: 2; position: relative; }
+        .hero-image-wrapper { flex: 0 0 280px; height: 400px; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); position: relative; opacity: 0; }
+        .left-image { animation: fadeInLeft 1s ease forwards 0.5s, floatLeft 6s ease-in-out infinite 1.5s; }
+        .right-image { animation: fadeInRight 1s ease forwards 0.5s, floatRight 7s ease-in-out infinite 1.5s; }
+        .hero-image-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .hero-image-wrapper img:hover { transform: scale(1.05); }
+        .hero-content { flex: 1; max-width: 700px; text-align: center; padding: 0 20px; }
+        .hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); margin-bottom: 15px; font-weight: 700; letter-spacing: 2px; text-shadow: 2px 2px 15px rgba(0,0,0,0.8); font-family: 'Georgia', serif; opacity: 0; animation: fadeInUp 0.8s ease forwards 0.2s; }
+        .hero h1 span { color: var(--accent); text-shadow: 0 0 20px rgba(233, 196, 106, 0.5); }
+        .hero p { font-size: 1.2rem; margin-bottom: 35px; opacity: 0; text-shadow: 1px 1px 5px rgba(0,0,0,0.8); font-family: 'Segoe UI', sans-serif; font-weight: 300; animation: fadeInUp 0.8s ease forwards 0.4s; }
+        .hero-info { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 15px 25px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; animation: fadeInUp 0.8s ease forwards 0.6s; }
+        .hero-info-item { display: flex; align-items: center; gap: 10px; font-family: 'Segoe UI', sans-serif; font-size: 0.95rem; color: var(--white); text-decoration: none; transition: color 0.3s; }
+        .hero-info-item:hover { color: var(--accent); }
+        .hero-info-item span { font-size: 1.2rem; }
+        .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; opacity: 0; animation: fadeInUp 0.8s ease forwards 0.8s; }
+        .btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 36px; border-radius: 50px; font-weight: 600; text-decoration: none; transition: all 0.3s ease; font-size: 1rem; border: none; cursor: pointer; font-family: 'Segoe UI', sans-serif; }
+        .btn-primary { background: var(--accent); color: var(--text); box-shadow: 0 8px 25px rgba(233, 196, 106, 0.4); }
+        .btn-primary:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(233, 196, 106, 0.6); background: #f2d47a; }
+
+        /* --- Общие стили секций --- */
+        section { padding: 100px 20px; max-width: 1200px; margin: 0 auto; }
+        .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 50px; color: var(--primary-dark); position: relative; font-family: 'Georgia', serif; }
+        .section-title::after { content: '✦'; display: block; font-size: 1.5rem; margin-top: 15px; color: var(--accent); }
+
+        /* --- Секция О ресторане --- */
+        .about-title { text-align: center; font-size: 2.8rem; margin-bottom: 30px; color: var(--primary-dark); font-family: 'Georgia', serif; opacity: 0; transform: translateY(-30px); transition: opacity 1.5s ease-out, transform 1.5s ease-out; }
+        .about-title.visible { opacity: 1; transform: translateY(0); animation: glowTitle 3s infinite alternate 1.5s; }
+        .about-text { text-align: center; font-size: 1.2rem; max-width: 900px; margin: 0 auto 50px; color: var(--text-light); font-family: 'Segoe UI', sans-serif; line-height: 1.9; }
+
+        /* =========================================
+           ОБНОВЛЕННЫЕ ФИШКИ (Карточки)
+           ========================================= */
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 50px; }
+        
+        .feature-card { 
+            background: linear-gradient(145deg, #ffffff, #fdfaf6);
+            padding: 45px 35px; 
+            border-radius: 24px; 
+            text-align: center; 
+            box-shadow: 0 10px 30px rgba(139, 46, 46, 0.05); 
+            border: 1px solid rgba(233, 196, 106, 0.2);
+            position: relative;
+            overflow: hidden;
+            opacity: 0; 
+            transform: translateY(60px) scale(0.9); 
+        }
+        
+        .feature-card.visible { 
+            opacity: 1; 
+            transform: translateY(0) scale(1); 
+            transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease; 
+        }
+        
+        .feature-card:hover { 
+            transform: translateY(-12px) scale(1.02) !important; 
+            box-shadow: 0 25px 50px rgba(139, 46, 46, 0.12); 
+            border-color: var(--accent);
+        }
+
+        /* Контейнер для SVG-иконок */
+        .feature-icon { 
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 25px;
+            background: var(--bg);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .feature-card:hover .feature-icon { 
+            transform: scale(1.1) rotate(5deg); 
+            background: var(--white);
+            box-shadow: 0 10px 20px rgba(233, 196, 106, 0.2);
+        }
+
+        /* Стили для SVG */
+        .feature-icon svg {
+            width: 35px;
+            height: 35px;
+            stroke: var(--primary);
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.3s;
+        }
+
+        .feature-card:hover .feature-icon svg {
+            stroke: var(--accent);
+        }
+
+        /* Текст */
+        .feature-card h4 { 
+            color: var(--primary-dark); 
+            font-size: 1.5rem; 
+            margin-bottom: 15px; 
+            font-family: 'Segoe UI', sans-serif; /* Современный шрифт без засечек */
+            font-weight: 800; /* Очень жирный */
+            letter-spacing: -0.5px;
+        }
+        
+        .feature-card p { 
+            color: #5a4a4a; 
+            font-size: 1.05rem; 
+            font-family: 'Segoe UI', sans-serif; 
+            line-height: 1.6;
+        }
+
+        .feature-card p strong {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* --- Меню с фотографиями --- */
+        .menu-showcase { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; align-items: stretch; }
+        .menu-card { background: var(--white); border-radius: 24px; padding: 40px 35px; box-shadow: var(--shadow); transition: all 0.4s ease; border-top: 6px solid var(--primary); position: relative; overflow: hidden; }
+        .menu-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(233, 196, 106, 0.05), transparent); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+        .menu-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); }
+        .menu-card:hover::before { opacity: 1; }
+        .menu-card h3 { color: var(--primary); font-size: 1.8rem; margin-bottom: 30px; text-align: center; font-family: 'Georgia', serif; position: relative; }
+        .menu-card h3::after { content: ''; display: block; width: 50px; height: 3px; background: var(--accent); margin: 10px auto 0; border-radius: 2px; }
+        .menu-item { display: flex; justify-content: space-between; align-items: baseline; padding: 15px 0; border-bottom: 1px dashed rgba(139, 46, 46, 0.2); font-family: 'Segoe UI', sans-serif; transition: background 0.3s; }
+        .menu-item:hover { background: rgba(233, 196, 106, 0.1); border-radius: 8px; padding-left: 10px; padding-right: 10px; }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item-name { font-weight: 700; color: var(--text); font-size: 1.05rem; }
+        .menu-item-desc { font-size: 0.9rem; color: var(--text-light); display: block; font-weight: 400; margin-top: 4px; }
+        .menu-item-price { font-weight: 800; color: var(--primary); white-space: nowrap; margin-left: 15px; font-size: 1.1rem; }
+        .gallery-img { border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); aspect-ratio: 4 / 3; object-fit: cover; width: 100%; border: 5px solid var(--white); }
+        .gallery-img:hover { transform: scale(1.05) rotate(1deg); box-shadow: var(--shadow-hover); z-index: 10; position: relative;}
+
+        /* --- КОНТАКТЫ --- */
+        #contacts { position: relative; overflow: hidden; }
+        #contacts::before { content: ''; position: absolute; top: 20%; left: -10%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(233, 196, 106, 0.15) 0%, transparent 70%); z-index: -1; border-radius: 50%; animation: pulse 6s infinite alternate; }
+
+        .creative-contact-wrapper { display: grid; grid-template-columns: 300px 1fr 1fr; gap: 25px; align-items: stretch; perspective: 1000px; }
+        
+        .contact-photo-wrapper { border-radius: 30px; overflow: hidden; box-shadow: var(--shadow); border: 6px solid var(--white); opacity: 0; transform: translateX(-50px); transition: opacity 1s ease-out, transform 1s ease-out; }
+        .contact-photo-wrapper.visible { opacity: 1; transform: translateX(0); }
+        .contact-photo-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s; }
+        .contact-photo-wrapper:hover img { transform: scale(1.05); }
+
+        .glass-contact-card { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.8); padding: 40px 30px; border-radius: 30px; box-shadow: 0 20px 50px rgba(46, 26, 26, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.5); position: relative; overflow: hidden; transform-style: preserve-3d; transition: transform 0.5s ease, box-shadow 0.5s ease; }
+        .glass-contact-card:hover { transform: translateY(-10px) rotateX(2deg) rotateY(-2deg); box-shadow: 0 30px 60px rgba(46, 26, 26, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.8); }
+        .glass-contact-card h3 { color: var(--primary); margin-bottom: 30px; font-size: 1.8rem; font-family: 'Georgia', serif; text-align: center; background: linear-gradient(90deg, var(--primary-dark), var(--primary), var(--primary-dark)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .creative-info-item { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; padding: 12px; border-radius: 15px; background: rgba(255, 255, 255, 0.4); border: 1px solid transparent; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; z-index: 2; opacity: 0; transform: translateX(-30px); }
+        .creative-info-item.visible { opacity: 1; transform: translateX(0); }
+        .creative-info-item:hover { background: rgba(255, 255, 255, 0.9); border-color: var(--accent); transform: scale(1.02) translateX(10px); box-shadow: 0 10px 20px rgba(233, 196, 106, 0.2); }
+        .creative-icon-wrapper { width: 45px; height: 45px; background: var(--bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.05); flex-shrink: 0; transition: transform 0.3s; }
+        .creative-info-item:hover .creative-icon-wrapper.icon-map { animation: bouncePin 0.8s ease infinite; background: var(--accent); color: var(--white); }
+        .creative-info-item:hover .creative-icon-wrapper.icon-phone { animation: ringPhone 0.8s ease; background: var(--primary); color: var(--white); }
+        .creative-info-item:hover .creative-icon-wrapper.icon-clock { transform: rotate(360deg); background: #2ecc71; color: var(--white); }
+
+        .creative-info-content { flex: 1; }
+        .creative-info-content strong { display: block; font-size: 0.85rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; font-family: 'Segoe UI', sans-serif; }
+        .creative-info-content a, .creative-info-content span { color: var(--text); text-decoration: none; font-size: 1.05rem; font-weight: 600; font-family: 'Segoe UI', sans-serif; transition: color 0.3s; }
+        .creative-info-content a:hover { color: var(--primary); }
+
+        .copy-btn { background: none; border: none; color: var(--primary); cursor: pointer; font-size: 0.75rem; margin-top: 5px; display: inline-flex; align-items: center; gap: 5px; font-family: 'Segoe UI', sans-serif; transition: color 0.3s; }
+        .copy-btn:hover { color: var(--primary-dark); text-decoration: underline; }
+
+        .creative-telegram-btn { display: flex; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(135deg, #0088cc, #00aaff); color: white; padding: 15px 25px; border-radius: 20px; text-decoration: none; font-weight: 700; font-size: 1rem; margin-top: 20px; transition: all 0.4s ease; box-shadow: 0 10px 25px rgba(0, 136, 204, 0.3); font-family: 'Segoe UI', sans-serif; position: relative; overflow: hidden; opacity: 0; transform: translateY(20px); }
+        .creative-telegram-btn.visible { opacity: 1; transform: translateY(0); }
+        .creative-telegram-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.7s ease; }
+        .creative-telegram-btn:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 15px 35px rgba(0, 136, 204, 0.5); }
+        .creative-telegram-btn:hover::before { left: 100%; }
+
+        .creative-map-container { border-radius: 30px; overflow: hidden; position: relative; box-shadow: var(--shadow); border: 6px solid var(--white); background: var(--white); opacity: 0; transform: translateX(50px); transition: opacity 1s ease-out, transform 1s ease-out; }
+        .creative-map-container.visible { opacity: 1; transform: translateX(0); animation: glowMapBorder 4s infinite alternate; }
+        .creative-map-container::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border: 2px solid var(--accent); border-radius: 20px; pointer-events: none; margin: 8px; opacity: 0.5; transition: opacity 0.3s; }
+        .creative-map-container:hover::after { opacity: 1; }
+        .creative-map-container iframe { width: 100%; height: 100%; min-height: 400px; border: none; display: block; filter: grayscale(20%) contrast(110%); transition: filter 0.5s; }
+        .creative-map-container:hover iframe { filter: grayscale(0%) contrast(100%); }
+
+        /* --- Отзывы --- */
+        .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .review-card { background: var(--white); padding: 30px; border-radius: 20px; box-shadow: var(--shadow); position: relative; transition: transform 0.4s ease, box-shadow 0.4s ease; border-left: 5px solid var(--secondary); display: flex; flex-direction: column; justify-content: space-between; }
+        .review-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); }
+        .review-card::before { content: '“'; font-size: 4rem; color: var(--secondary); position: absolute; top: 5px; left: 20px; opacity: 0.3; font-family: 'Georgia', serif; line-height: 1; }
+        .review-text { font-size: 0.95rem; margin-bottom: 20px; color: var(--text-light); position: relative; z-index: 1; font-style: italic; font-family: 'Segoe UI', sans-serif; line-height: 1.7; }
+        .review-author { display: flex; align-items: center; gap: 15px; }
+        .review-avatar { width: 45px; height: 45px; border-radius: 50%; background: var(--secondary); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary-dark); font-size: 1.2rem; font-family: 'Segoe UI', sans-serif; flex-shrink: 0; }
+        .review-name { font-weight: 700; color: var(--primary); font-family: 'Segoe UI', sans-serif; }
+        .review-stars { color: var(--accent); font-size: 0.9rem; letter-spacing: 2px; }
+
+        footer { background: var(--text); color: rgba(255,255,255,0.7); text-align: center; padding: 40px 20px; font-size: 0.9rem; font-family: 'Segoe UI', sans-serif; }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        /* --- КЛАССЫ ДЛЯ АНИМАЦИИ ПРИ СКРОЛЛЕ --- */
+        .slow-reveal { opacity: 0; transform: translateY(40px); filter: blur(12px); transition: opacity 3.5s cubic-bezier(0.2, 0.8, 0.2, 1), transform 3.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 3.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .slow-reveal.visible { opacity: 1; transform: translateY(0); filter: blur(0); }
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .smooth-reveal { opacity: 0; transform: translateY(30px); filter: blur(5px); transition: opacity 1.5s ease-out, transform 1.5s ease-out, filter 1.5s ease-out; }
+        .smooth-reveal.visible { opacity: 1; transform: translateY(0); filter: blur(0); }
+        .reveal-left { opacity: 0; transform: translateX(-80px) scale(0.95); transition: opacity 1.5s ease-out, transform 1.5s ease-out; }
+        .reveal-left.visible { opacity: 1; transform: translateX(0) scale(1); }
+        .reveal-right { opacity: 0; transform: translateX(80px) scale(0.95); transition: opacity 1.5s ease-out, transform 1.5s ease-out; }
+        .reveal-right.visible { opacity: 1; transform: translateX(0) scale(1); }
+        .gallery-img.visible:hover { transform: scale(1.05) rotate(1deg) !important; transition: transform 0.3s ease; }
+
+        /* --- Адаптивность --- */
+        @media (max-width: 1200px) { .creative-contact-wrapper { grid-template-columns: 250px 1fr 1fr; gap: 15px; } }
+        @media (max-width: 1000px) {
+            .hero-image-wrapper { flex: 0 0 220px; height: 320px; }
+            .creative-contact-wrapper { grid-template-columns: 1fr 1fr; }
+            .contact-photo-wrapper { grid-column: 1 / -1; max-height: 300px; }
+        }
+        @media (max-width: 900px) {
+            .hero-container { flex-direction: column; gap: 40px; }
+            .hero-image-wrapper { display: none; }
+            .creative-map-container { grid-column: 1 / -1; }
+            .hero-info { flex-direction: column; gap: 15px; padding: 20px; border-radius: 20px; }
+        }
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; }
+            nav ul { display: none; flex-direction: column; position: absolute; top: 75px; left: 0; width: 100%; background: rgba(255, 249, 242, 0.98); padding: 25px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); text-align: center; gap: 20px; }
+            nav ul.active { display: flex; }
+            .burger { display: block; }
+            .hero h1 { font-size: 2.8rem; }
+            .hero p { font-size: 1.1rem; }
+            .section-title { font-size: 2rem; }
+            .about-title { font-size: 2.2rem; }
+            .reveal-left, .reveal-right { transform: translateY(40px) !important; }
+            .reveal-left.visible, .reveal-right.visible { transform: translateY(0) !important; }
+            .glass-contact-card { padding: 30px 20px; }
+            .creative-contact-wrapper { grid-template-columns: 1fr; }
+        }
+
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">Мимино<span>.</span></a>
+        <div class="burger" onclick="document.querySelector('nav ul').classList.toggle('active')">☰</div>
+        <nav>
+            <ul>
+                <li><a href="#about">О нас</a></li>
+                <li><a href="#menu">Меню</a></li>
+                <li><a href="#contacts">Контакты</a></li>
+                <li><a href="#reviews">Отзывы</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="hero">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-container">
+            <div class="hero-image-wrapper left-image">
+                <img src="images/photo4.jpg" alt="Интерьер ресторана Мимино">
+            </div>
+            <div class="hero-content">
+                <h1>Ресторан <span>«Мимино»</span></h1>
+                <p>Истинный дух Грузии в Братске. Аутентичные блюда, щедрое гостеприимство и атмосфера, в которую хочется возвращаться.</p>
+                <div class="hero-info">
+                    <a href="tel:+73953484388" class="hero-info-item"><span>📞</span> +7 (3953) 48-43-88</a>
+                    <div class="hero-info-item"><span>🕒</span> Ежедневно с 12:00 до 00:00</div>
+                    <a href="https://t.me/mimino_bratsk" target="_blank" class="hero-info-item"><span>✈️</span> @mimino_bratsk</a>
+                </div>
+                <div class="hero-buttons">
+                    <a href="#menu" class="btn btn-primary">🍽️ Посмотреть меню</a>
+                </div>
+            </div>
+            <div class="hero-image-wrapper right-image">
+                <img src="images/photo6.jpg" alt="Уютный зал ресторана Мимино">
+            </div>
+        </div>
+    </div>
+
+    <section id="about">
+        <h2 class="about-title">Добро пожаловать в «Мимино»</h2>
+        <p class="about-text slow-reveal">
+            «Мимино» — это не просто ресторан, а настоящий островок солнечной Грузии в самом сердце Братска. 
+            Названный в честь любимого миллионами фильма, наш ресторан впитал в себя главное — искренность, 
+            широту души и любовь к вкусной еде. Наши повара — настоящие мастера своего дела — готовят 
+            хинкали и хачапури по старинным рецептам, а мясо на мангале тает во рту. Уютный интерьер, 
+            живая музыка и безупречный сервис делают «Мимино» идеальным местом как для шумного праздника, 
+            так и для камерного вечера.
+        </p>
+
+        <!-- ОБНОВЛЕННЫЙ БЛОК ФИШЕК -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <!-- Современная SVG иконка доставки (ракета/скорость) -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+                        <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+                        <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
+                        <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
+                    </svg>
+                </div>
+                <h4>Быстрая доставка</h4>
+                <p>Не хотите выходить из дома? Мы привезем ваши <strong>любимые блюда</strong> горячими прямо к вашей двери.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <!-- Современная SVG иконка Wi-Fi -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                    </svg>
+                </div>
+                <h4>Бесплатный Wi-Fi</h4>
+                <p>Работайте, общайтесь или делитесь фотографиями блюд на <strong>высокой скорости</strong> без ограничений.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <!-- Современная SVG иконка банкета (бокалы) -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 22h8"></path>
+                        <path d="M12 15v7"></path>
+                        <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>
+                    </svg>
+                </div>
+                <h4>Банкеты и события</h4>
+                <p>Просторный зал и колоритная атмосфера для проведения <strong>свадеб, юбилеев</strong> и корпоративов.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="menu">
+        <h2 class="section-title">Наше меню и атмосфера</h2>
+        <div class="menu-showcase">
+            <img src="images/photo1.jpg" alt="Уютный интерьер" class="gallery-img reveal-left">
+            <div class="menu-card reveal">
+                <h3>Закуски и салаты</h3>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Хачапури по-имеретински</span><span class="menu-item-desc">Традиционная лепёшка с тянущимся сыром</span></div>
+                    <span class="menu-item-price">450 ₽</span>
+                </div>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Хачапури по-аджарски</span><span class="menu-item-desc">Лодочка с сыром и нежным желтком</span></div>
+                    <span class="menu-item-price">490 ₽</span>
+                </div>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Баклажаны с грецким орехом</span><span class="menu-item-desc">Рулетики с ореховой пастой и специями</span></div>
+                    <span class="menu-item-price">420 ₽</span>
+                </div>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Салат «По-грузински»</span><span class="menu-item-desc">Свежие овощи, кинза, грецкий орех</span></div>
+                    <span class="menu-item-price">380 ₽</span>
+                </div>
+            </div>
+            <img src="images/photo2.jpg" alt="Зал ресторана" class="gallery-img reveal-right">
+            <img src="images/photo3.jpg" alt="Богатый стол" class="gallery-img reveal-left">
+            <div class="menu-card reveal">
+                <h3>Горячие блюда</h3>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Хинкали с бараниной</span><span class="menu-item-desc">Сочные, с насыщенным бульоном (1 шт.)</span></div>
+                    <span class="menu-item-price">80 ₽</span>
+                </div>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Хинкали со свининой и говядиной</span><span class="menu-item-desc">Классические, с зеленью (1 шт.)</span></div>
+                    <span class="menu-item-price">70 ₽</span>
+                </div>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Шашлык из свинины</span><span class="menu-item-desc">На углях, с маринованным луком и зеленью</span></div>
+                    <span class="menu-item-price">480 ₽</span>
+                </div>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Чкмерули</span><span class="menu-item-desc">Курица в сливочно-чесночном соусе</span></div>
+                    <span class="menu-item-price">520 ₽</span>
+                </div>
+            </div>
+            <img src="images/photo4.jpg" alt="Салат с лососем" class="gallery-img reveal-right">
+            <img src="images/photo5.jpg" alt="Жаркое" class="gallery-img reveal-left">
+            <div class="menu-card reveal">
+                <h3>Супы и нарезки</h3>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Харчо</span><span class="menu-item-desc">Острый суп с говядиной и рисом</span></div>
+                    <span class="menu-item-price">390 ₽</span>
+                </div>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Хаш</span><span class="menu-item-desc">Насыщенный бульон с мозговыми косточками</span></div>
+                    <span class="menu-item-price">470 ₽</span>
+                </div>
+                <div class="menu-item">
+                    <div><span class="menu-item-name">Мясное плато</span><span class="menu-item-desc">Ассорти колбас, мяса и сыра</span></div>
+                    <span class="menu-item-price">850 ₽</span>
+                </div>
+            </div>
+            <img src="images/photo6.jpg" alt="Салат Цезарь" class="gallery-img reveal-right">
+            <img src="images/photo7.jpg" alt="Нарезка" class="gallery-img reveal-left">
+            <img src="images/photo8.jpg" alt="Лепешка" class="gallery-img reveal-right">
+        </div>
+    </section>
+
+    <section id="contacts">
+        <h2 class="section-title">Как нас найти</h2>
+        
+        <div class="creative-contact-wrapper">
+            <div class="contact-photo-wrapper">
+                <img src="images/photo9.jpg" alt="Ресторан Мимино">
+            </div>
+
+            <div class="glass-contact-card">
+                <h3>Наши контакты</h3>
+                
+                <div class="creative-info-item">
+                    <div class="creative-icon-wrapper icon-map">📍</div>
+                    <div class="creative-info-content">
+                        <strong>Адрес ресторана</strong>
+                        <span id="addressText">г. Братск, ул. Рябикова, 33А</span>
+                        <button class="copy-btn" onclick="copyAddress()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            Скопировать адрес
+                        </button>
+                    </div>
+                </div>
+
+                <div class="creative-info-item">
+                    <div class="creative-icon-wrapper icon-phone">📞</div>
+                    <div class="creative-info-content">
+                        <strong>Телефон для брони</strong>
+                        <a href="tel:+73953484388">+7 (3953) 48-43-88</a>
+                    </div>
+                </div>
+
+                <div class="creative-info-item">
+                    <div class="creative-icon-wrapper icon-clock">🕒</div>
+                    <div class="creative-info-content">
+                        <strong>Режим работы</strong>
+                        <span>Пн–Чт: 12:00 – 00:00<br>Пт–Сб: 12:00 – 02:00<br>Вс: 13:00 – 00:00</span>
+                    </div>
+                </div>
+
+                <a href="https://t.me/mimino_bratsk" target="_blank" class="creative-telegram-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                    Написать в Telegram
+                </a>
+            </div>
+
+            <div class="creative-map-container">
+                <iframe src="https://yandex.ru/map-widget/v1/?text=Братск, улица Рябикова, 33А&z=16" allowfullscreen></iframe>
+            </div>
+        </div>
+    </section>
+
+    <section id="reviews">
+        <h2 class="section-title">Отзывы гостей о нашей кухне</h2>
+        <div class="reviews-grid">
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Хачапури по-аджарски — это просто нечто! Сыр тянется, желток нежный, тесто воздушное. Лучшее в Братске, однозначно!»</p>
+                <div class="review-author"><div class="review-avatar">А</div><div><div class="review-name">Анна</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Хинкали с бараниной просто тают во рту! Бульончика внутри очень много, тесто тонкое и нежное. Обязательно попробуйте, не пожалеете!»</p>
+                <div class="review-author"><div class="review-avatar">С</div><div><div class="review-name">Сергей</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Шашлык из свинины — пальчики оближешь! Мясо сочное, прожаренное идеально, с луком и зеленью — именно то, что нужно для сытного ужина.»</p>
+                <div class="review-author"><div class="review-avatar">В</div><div><div class="review-name">Владимир</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Заказывали мясное плато — огромная порция! Все колбаски и мясо невероятно вкусные и ароматные, особенно под фирменным соусом.»</p>
+                <div class="review-author"><div class="review-avatar">Е</div><div><div class="review-name">Екатерина</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Чкмерули — просто бомба! Курица в сливочно-чесночном соусе, аромат на весь зал. Уплетали за обе щеки, соус вымакали хлебом до капли.»</p>
+                <div class="review-author"><div class="review-avatar">Д</div><div><div class="review-name">Дмитрий</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Харчо с говядиной — очень наваристый, острый в меру, согревает душу. Порции большие, наелись от души. Поварам огромное спасибо!»</p>
+                <div class="review-author"><div class="review-avatar">О</div><div><div class="review-name">Ольга</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Баклажаны с грецким орехом — изысканная закуска! Ореховая паста и специи создают неповторимый вкус. Очень нежно и пикантно.»</p>
+                <div class="review-author"><div class="review-avatar">М</div><div><div class="review-name">Мария</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Салат "По-грузински" — свежесть и море зелени! Очень вкусно и полезно, идеально дополняет мясные блюда и освежает вкус.»</p>
+                <div class="review-author"><div class="review-avatar">А</div><div><div class="review-name">Алексей</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Пробовали хачапури по-имеретински — сыр просто невероятный! Растягивается, как в лучших грузинских ресторанах. Тесто мягкое и вкусное.»</p>
+                <div class="review-author"><div class="review-avatar">Н</div><div><div class="review-name">Наталья</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Рыбная нарезка — очень свежая, подача красивая. Лосось нежный, лимон добавляет пикантности. Отличная закуска под вино!»</p>
+                <div class="review-author"><div class="review-avatar">И</div><div><div class="review-name">Ирина</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Домашняя лапша с курицей — как у бабушки! Наваристый бульон, нежное мясо, всё просто и невероятно вкусно. Очень уютное блюдо.»</p>
+                <div class="review-author"><div class="review-avatar">П</div><div><div class="review-name">Павел</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+            <div class="review-card smooth-reveal">
+                <p class="review-text">«Брали сытную лепешку с мясом — это просто праздник живота! Сочная, с хрустящей корочкой, сыра много. Очень сытно и вкусно!»</p>
+                <div class="review-author"><div class="review-avatar">О</div><div><div class="review-name">Олег</div><div class="review-stars">★★★★★</div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 Ресторан «Мимино», Братск. Все права защищены.</p>
+        <p>Информация собрана из открытых источников: 2ГИС, Zoon, Restoclub.</p>
+    </footer>
+
+    <script>
+        if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
+        window.scrollTo(0, 0);
+
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.querySelector('nav ul').classList.remove('active');
+            });
+        });
+
+        function copyAddress() {
+            const address = document.getElementById('addressText').innerText;
+            navigator.clipboard.writeText(address).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ Скопировано!';
+                btn.style.color = '#2ecc71';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.color = 'var(--primary)';
+                }, 2000);
+            }).catch(err => {
+                alert('Не удалось скопировать адрес. Пожалуйста, выделите его вручную.');
+            });
+        }
+
+        const observerOptions = { threshold: 0.1, rootMargin: "0px 0px -50px 0px" };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    if (el.classList.contains('feature-card')) {
+                        const parent = el.parentNode;
+                        const index = Array.from(parent.children).indexOf(el);
+                        setTimeout(() => { el.classList.add('visible'); }, index * 200);
+                    } 
+                    else if (el.classList.contains('smooth-reveal')) {
+                        const parent = el.parentNode;
+                        const index = Array.from(parent.children).indexOf(el);
+                        setTimeout(() => { el.classList.add('visible'); }, (index % 3) * 300);
+                    }
+                    else if (el.classList.contains('creative-info-item')) {
+                        const parent = el.parentNode;
+                        const index = Array.from(parent.children).indexOf(el);
+                        setTimeout(() => { el.classList.add('visible'); }, index * 300);
+                    }
+                    else {
+                        el.classList.add('visible');
+                    }
+                    observer.unobserve(el);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.about-title, .slow-reveal, .feature-card, .reveal, .reveal-left, .reveal-right, .creative-info-item, .creative-telegram-btn, .creative-map-container, .contact-photo-wrapper, .smooth-reveal').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
